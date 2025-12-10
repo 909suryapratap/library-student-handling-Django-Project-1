@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Student</title>
+    <link rel="stylesheet" href="{% static 'library/confirm_delete.css' %}">
+</head>
+<body>
+    <h1>Confirm Delete</h1>
+
+    <div class="confirm-box">
+        <p>Are you sure you want to delete {{ student.name}}?</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" name="confirm_delete">Yes, delete</button>
+            <a href="{% url 'student_details' student.id %}">Cancel</a>
+        </form>
+    </div>
+</body>
+</html>

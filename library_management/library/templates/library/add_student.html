@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Student</title>
+    <link rel="stylesheet" href="{% static 'library/add_student.css' %}">
+</head>
+<body>
+    <h1>Add new Student</h1>
+    <form method="POST" id="studentForm">
+        {% csrf_token %}
+        {{ form.as_p}}
+        <button type="submit">Add Student</button>
+    </form>
+    <script>
+        document.getElementById('studentForm').addEventListener('sumit', function(e){
+            e.preventDefault();
+            const seatNumber = document.getElementById('id_seat_number').value;
+            fetch(`check-seat'/${seatNumber}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.exist){
+                        alert('This seat number is already taken. Please Chose another one.');
+                    }else {
+                        e.target.submit();
+                    }
+                });
+        });
+    </script>
+</body>
+</html>

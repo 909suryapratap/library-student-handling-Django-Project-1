@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    {% load get_by_seat %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student List</title>
+    <link rel="stylesheet" href="{% static 'library/student_list.css' %}">
+</head>
+<body>
+    <h1>Aspirent library</h1>
+
+    <p id="add_student"><a href="{% url 'add_student' %}">Add New Student</a></p>
+    
+    <div id="seat-control">
+        <button id="minus-seat">-</button>
+        <span id="seat-count">{{ seat_count }}</span>
+        <button id="plus-seat">+</button>
+    </div>
+    
+    <table border="1" cellpadding="5">
+            <tr>
+                <th>Seat Number</th>
+            </tr>
+            {% for seat in seats %}
+            {% if forloop.first or forloop.counter0|divisibleby:12 %}
+            <tr>
+            {% endif %}    
+                {% with student=students|get_by_seat:seat %}
+                <td class="
+                    student-box
+                    {% if student %}
+                        {% if student.is_fee_paid %}
+                            fees-paid
+                        {% else %}
+                            fees-unpaid
+                        {% endif %}     
+                    {% else %}    
+                        seat-empty
+                    {% endif %}
+                ">
+                    {% if student %}
+                        <a href="{% url 'student_details' student.id %}">{{ seat }}</a>
+                    {% else %}
+                        {{ seat }}
+                    {% endif %}        
+                </td>
+            {% endwith %}
+
+            {% if forloop.counter|divisibleby:12 %}
+            </tr>
+            {% endif %}
+        {% endfor %}
+    </table> 
+    <script>
+        document.getElementById('plus-seat').addEventListener('click', function(){
+            fetch('/update-seat-count/',{
+                method: 'POST',
+                headers:{
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({action: 'increase'}),
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('seat-count').innerText = data.seat_count;
+                location.reload();
+            });
+        });
+
+
+        document.getElementById('minus-seat').addEventListener('click', function(){
+            fetch('/update-seat-count/',{
+                method: 'POST',
+                headers: {
+                    'Constent-Type': 'application/json',
+                },
+                body: JSON.stringify({ action: 'decrease' }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('seat-count').innerText = data.seat_count;
+                location.reload();
+            });
+        });
+    </script>      
+</body>
+</html>
